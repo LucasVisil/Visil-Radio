@@ -1,0 +1,48 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model Playlist {
+  id        Int       @id @default(autoincrement())
+  name      String
+  isActive  Boolean   @default(false)
+  startedAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  tracks    Track[]
+}
+
+model Track {
+  id         Int      @id @default(autoincrement())
+  title      String
+  filename   String
+  position   Int
+  durationMs Int?
+  createdAt  DateTime @default(now())
+
+  playlistId Int
+  playlist   Playlist @relation(fields: [playlistId], references: [id], onDelete: Cascade)
+}
+
+model Announcement {
+  id         Int      @id @default(autoincrement())
+  title      String
+  filename   String
+  durationMs Int?
+  createdAt  DateTime @default(now())
+}
+
+model Admin {
+  id           Int      @id @default(autoincrement())
+  username     String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+}
