@@ -61,6 +61,15 @@ async function buildQueue(playlistId: number) {
 export async function radioRoutes(app: FastifyInstance) {
   // Rotas públicas: qualquer um pode ouvir, sem login.
 
+  // Lista todas as playlists (não só as no ar) pra alimentar o formulário de sugestão
+  // de música — só nome e id, nada sensível.
+  app.get('/radio/playlists', async () => {
+    return prisma.playlist.findMany({
+      select: { id: true, name: true },
+      orderBy: { name: 'asc' },
+    })
+  })
+
   app.get('/radio/stations', async () => {
     const playlists = await prisma.playlist.findMany({
       where: { isActive: true },

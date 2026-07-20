@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted } from 'vue'
 import { api } from '../lib/api'
+import SuggestSongButton from '../components/SuggestSongButton.vue'
 
 interface Station {
   id: number
@@ -155,5 +156,7 @@ onUnmounted(() => {
     </div>
 
     <audio ref="audioRef" class="hidden" @ended="handleEnded" @loadedmetadata="handleLoadedMetadata" />
+
+    <SuggestSongButton />
   </main>
 </template>
