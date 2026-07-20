@@ -11,7 +11,9 @@ import { authRoutes } from './routes/auth.js'
 import { playlistRoutes } from './routes/playlists.js'
 import { announcementRoutes } from './routes/announcements.js'
 import { radioRoutes } from './routes/radio.js'
-import { UPLOADS_ROOT } from './lib/upload.js'
+import { UPLOADS_ROOT, ensureUploadDirs } from './lib/upload.js'
+
+await ensureUploadDirs()
 
 const app = Fastify({ logger: true })
 
