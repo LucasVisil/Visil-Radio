@@ -4,6 +4,19 @@ import { prisma } from '../lib/prisma.js'
 
 const COOKIE_NAME = 'token'
 
+// Em produção, frontend (Netlify) e backend (Railway) são domínios diferentes de
+// verdade — isso é "cross-site" para o navegador, e cookies com SameSite=Lax são
+// silenciosamente descartados nesse caso. Precisa de SameSite=None (que exige Secure).
+// Em dev local/rede local, front e back só diferem na porta (mesmo host = "same-site"),
+// onde Lax funciona e None seria desnecessário (e quebraria em HTTP puro, sem HTTPS).
+const isProduction = process.env.NODE_ENV === 'production'
+const cookieOptions = {
+  httpOnly: true,
+  secure: isProduction,
+  sameSite: (isProduction ? 'none' : 'lax') as 'none' | 'lax',
+  path: '/',
+}
+
 export async function authRoutes(app: FastifyInstance) {
   app.post<{ Body: { username: string; password: string } }>('/auth/login', async (request, reply) => {
     const { username, password } = request.body
@@ -21,10 +34,7 @@ export async function authRoutes(app: FastifyInstance) {
     const token = app.jwt.sign({ sub: admin.id, username: admin.username })
 
     reply.setCookie(COOKIE_NAME, token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      path: '/',
+      ...cookieOptions,
       maxAge: 60 * 60 * 24 * 7, // 7 dias
     })
 
@@ -32,7 +42,7 @@ export async function authRoutes(app: FastifyInstance) {
   })
 
   app.post('/auth/logout', async (_request, reply) => {
-    reply.clearCookie(COOKIE_NAME, { path: '/' })
+    reply.clearCookie(COOKIE_NAME, cookieOptions)
     return { ok: true }
   })
 
